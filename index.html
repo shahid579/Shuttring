@@ -174,7 +174,10 @@ function renderStock(){var d=sdata(),G=groups(d),cl=custNames(d),P=pend(d),td=ne
  if(!ts)ts='<p><small>ابھی کوئی ٹرپ نہیں۔</small></p>';
  h+=sec('trips','ٹھیکے کی ٹرپس (ہر ٹرپ الگ)','<p><small>ہر ٹرپ کا ریکارڈ اپنے الگ جدول میں ہے، صرف اسی ٹرپ کا سامان۔ حذف کرنا ہو تو ٹھیکے کے ٹیب میں کریں۔</small></p>'+ts,'trips');
  if(SKmsg){h+='<div class="toast">'+E(SKmsg)+'</div>';clearTimeout(skT);skT=setTimeout(function(){SKmsg='';var t=document.querySelector('#stockView .toast');if(t)t.remove()},4000)}
- document.getElementById('stockView').innerHTML=h}
+ document.getElementById('stockView').innerHTML=h;
+ var _g=function(i){return document.getElementById(i)};
+ if(_g('rk')){_g('rk').value=RF.k;_g('rc').value=RF.c;_g('rp').value=RF.p;_g('rr').value=RF.r;if(RF.d)_g('rd').value=RF.d;_g('ri').innerHTML=rentOpts(d,RF.k,RF.c);_g('rp').style.display=_g('rr').style.display=RF.k==='in'?'none':''}
+ if(_g('cc')){if(CF.c)_g('cc').value=CF.c;_g('ck').value=CF.k;if(CF.d)_g('cd').value=CF.d}}
 function renderCur(){var t=document.body.dataset.t;t==='acct'?renderAcct():t==='pex'?renderPex():t==='pad'?renderPad():renderStock()}
 function mn(v){v=String(v==null?'':v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[,،٬\s]/g,'');var x=parseFloat(v);return isFinite(x)?x:0}
 function M(n){n=Math.round(+n||0);return'\u200E'+(n<0?'\u2212':'')+'Rs\u00a0'+Math.abs(n).toLocaleString('en-PK')}
@@ -212,6 +215,9 @@ function renderAcct(){var A=adata(),R=aRows(A),td=new Date().toLocaleDateString(
  var el=A.exl.slice().sort(dsc),cats=exCats(A);h+=sec('aex','خرچے (لیبر اور دوسرے تمام)',H3('نیا خرچہ')+'<div class="g2"><input id="exd" type="date" value="'+td+'"><input id="exa" inputmode="decimal" placeholder="رقم (روپے)"></div><input id="exw" placeholder="تفصیل، مثلاً کرایہ گاڑی، مزدوری" style="margin-bottom:8px"><button class="main" data-sa="aexadd">خرچہ درج کریں</button>'+H3('تمام خرچے')+tbl(['تاریخ','مد','تفصیل','رقم',''],el.map(function(r){return[E(r.date),E(r.cat),E(r.det),M(r.amt),r.id?'<button data-sa="exdel" data-id="'+r.id+'">حذف</button>':'']}).concat(el.length?[['<b>کل</b>','','','<b>'+M(A.exp)+'</b>','']]:[]))+H3('مد وار ٹوٹل')+tbl(['مد','رقم'],bl(cats)),'aex');
  if(SKmsg){h+='<div class="toast">'+E(SKmsg)+'</div>';clearTimeout(skT);skT=setTimeout(function(){SKmsg='';var t=document.querySelector('#stockView .toast');if(t)t.remove()},4000)}
  document.getElementById('stockView').innerHTML=h}
+var RF={k:'out',c:'',p:'',d:'',r:'',s:''},CF={c:'',k:'out',d:''};
+try{var _sv=JSON.parse(localStorage.getItem('shutterRF')||'null');if(_sv&&_sv.RF){RF=Object.assign(RF,_sv.RF);CF=Object.assign(CF,_sv.CF||{});if(RF.s!==new Date().toLocaleDateString('en-CA')){RF.d='';CF.d=''}}}catch(e){}
+function saveRF(){RF.s=new Date().toLocaleDateString('en-CA');try{localStorage.setItem('shutterRF',JSON.stringify({RF:RF,CF:CF}))}catch(e){}}
 var NTR=null,NTL='ur-PK',PK='data/users/local/lists/personal',NK='data/users/local/lists/notes',PXM=new Date().toLocaleDateString('en-CA').slice(0,7),NTF='all',NTE='';
 var PDEF=['بجلی کا بل','گیس کا بل','راشن','سواری / پٹرول','علاج','دیگر'],PXCE=false;
 function getCats(){var c=rd(PK).cats;return c&&c.list&&c.list.length?c.list:PDEF}
@@ -248,7 +254,7 @@ sv.addEventListener('change',function(e){var k=e.target.dataset.sk;if(!k)return;
  it[p[1]]=v;put(RK,p[0],it).then(function(){SKmsg='✓ محفوظ ہو گیا';renderStock()})});
 sv.addEventListener('toggle',function(e){var k=e.target.dataset&&e.target.dataset.sec;if(k)OPEN[k]=e.target.open},true);
 function rentMode(){var k=document.getElementById('rk').value,c=document.getElementById('rc').value.trim(),s=document.getElementById('ri'),v=s.value;document.getElementById('rp').style.display=document.getElementById('rr').style.display=k==='out'?'':'none';s.innerHTML=rentOpts(sdata(),k,c);if(v&&[].some.call(s.options,function(o){return o.value===v}))s.value=v}
-sv.addEventListener('change',function(e){var t=e.target;if(t.id==='ntl'){NTL=t.value;return}if(t.id==='pxm'){PXM=t.value||PXM;renderPex();return}if(t.id==='ntf'){NTF=t.value;renderPad();return}if(t.id==='rk'||t.id==='rc')rentMode();else if(t.id==='ri'&&document.getElementById('rk').value==='in'){var c=document.getElementById('rc').value.trim(),p=pend(sdata()).filter(function(x){return x.item===t.value&&(!c||x.cust===c)})[0];if(p){if(!c)document.getElementById('rc').value=p.cust;document.getElementById('rq').value=p.q}}});
+sv.addEventListener('change',function(e){var t=e.target;if(t.id==='rk')RF.k=t.value;if(t.id==='rc'){var nc=t.value.trim();if(nc!==RF.c){RF.c=nc;RF.p=phoneOf(custNames(sdata()),nc)||'';RF.r='';document.getElementById('rp').value=RF.p;document.getElementById('rr').value=''}}if(t.id==='rp')RF.p=t.value.trim();if(t.id==='rr')RF.r=t.value.trim();if(t.id==='rd')RF.d=t.value;if(t.id==='cc')CF.c=t.value;if(t.id==='ck')CF.k=t.value;if(t.id==='cd')CF.d=t.value;if(/^(rk|rc|rp|rr|rd|cc|ck|cd)$/.test(t.id))saveRF();if(t.id==='ntl'){NTL=t.value;return}if(t.id==='pxm'){PXM=t.value||PXM;renderPex();return}if(t.id==='ntf'){NTF=t.value;renderPad();return}if(t.id==='rk'||t.id==='rc')rentMode();else if(t.id==='ri'&&document.getElementById('rk').value==='in'){var c=document.getElementById('rc').value.trim(),p=pend(sdata()).filter(function(x){return x.item===t.value&&(!c||x.cust===c)})[0];if(p){if(!c)document.getElementById('rc').value=p.cust;document.getElementById('rq').value=p.q}}});
 sv.addEventListener('click',function(e){var a=e.target.dataset.sa;if(!a)return;var d=sdata(),G=groups(d),q=function(i){return document.getElementById(i).value.trim()};
  if(a==='pdf'){makeReport(e.target.dataset.k);return}
  if(a==='pxadd'){var pd=q('pxd'),pc=q('pxc'),pa=mn(q('pxa')),pn=q('pxn');if(!pd||!(pa>0)){skSay('تاریخ اور رقم لکھیں۔');return}put(PK,'p-'+Date.now(),{date:pd,cat:pc,note:pn,amt:pa}).then(function(){PXM=pd.slice(0,7);skSay('✓ خرچہ درج ہو گیا')});return}
@@ -268,7 +274,7 @@ sv.addEventListener('click',function(e){var a=e.target.dataset.sa;if(!a)return;v
   if(!confirm('یہ سامان حذف کریں؟'))return;window.claude.use('db').then(function(db){return db.collection(RK).doc(id).delete()}).then(function(){skSay('✓ حذف ہو گیا')});return}
  if(a==='add'){var n=q('skn'),t=q('skt'),r=q('skr');if(!n){skSay('سامان کا نام لکھیں۔');return}if(d.items.some(function(i){return String(i.name).trim()===n})){skSay('یہ نام پہلے سے موجود ہے۔');return}
   put(RK,'item-'+Date.now(),{k:'item',name:n,rate:+r||0,total:+t||0}).then(function(){skSay('✓ سامان شامل ہو گیا')});return}
- if(a==='irent'){var kd0=q('rk'),cu=q('rc'),ph0=q('rp'),it=q('ri'),qty=+q('rq'),dt=q('rd'),rt=q('rr');if(!cu||!it||!(qty>0)||!dt){skSay('کسٹمر، سامان اور تعداد لکھیں۔');return}
+ if(a==='irent'){var kd0=q('rk'),cu=q('rc'),ph0=q('rp'),it=q('ri'),qty=+q('rq'),dt=q('rd'),rt=q('rr');RF.k=kd0;RF.c=cu;RF.p=ph0;RF.d=dt;RF.r=rt;saveRF();if(!cu||!it||!(qty>0)||!dt){skSay('کسٹمر، سامان اور تعداد لکھیں۔');return}
   var item=d.items.filter(function(i){return i.id===it})[0];if(!item){skSay('سامان نہیں ملا۔');return}
   if(kd0==='in'){var rs=d.rows.filter(function(r){return r.cust===cu&&r.item===it}).concat([{k:'in',cust:cu,item:it,qty:qty,date:dt}]);
    if(!ledOk(rs)){skSay('اس تاریخ تک اس کسٹمر کے پاس اتنا سامان نہیں تھا۔ نام، تعداد اور تاریخ دیکھیں۔');return}
@@ -280,7 +286,7 @@ sv.addEventListener('click',function(e){var a=e.target.dataset.sa;if(!a)return;v
  if(a==='rdel'){var rid=e.target.dataset.id,rw=d.rows.filter(function(r){return r.id===rid})[0];if(!rw)return;
   if(rw.k==='out'&&!ledOk(d.rows.filter(function(r){return r.cust===rw.cust&&r.item===rw.item&&r.id!==rid}))){skSay('پہلے اس سے متعلق واپسی کا اندراج حذف کریں۔');return}
   if(!confirm('یہ اندراج حذف کریں؟'))return;window.claude.use('db').then(function(db){return db.collection(RK).doc(rid).delete()}).then(function(){skSay('✓ حذف ہو گیا')});return}
- if(a==='icon'){var cid=q('cc'),kd=q('ck'),nm=q('ci'),qty2=+q('cq'),tp=q('ct'),dt2=q('cd');if(!cid||!nm||!(qty2>0)||!dt2){skSay('گاہک، سامان اور تعداد لکھیں۔');return}
+ if(a==='icon'){var cid=q('cc'),kd=q('ck'),nm=q('ci'),qty2=+q('cq'),tp=q('ct'),dt2=q('cd');CF.c=cid;CF.k=kd;CF.d=dt2;saveRF();if(!cid||!nm||!(qty2>0)||!dt2){skSay('گاہک، سامان اور تعداد لکھیں۔');return}
   var H=rd(HK),c=JSON.parse(JSON.stringify(H[cid]||null));if(!c){skSay('گاہک نہیں ملا۔');return}
   var gn=grp(nm);
   if(kd==='ret'){var have=(c.log||[]).reduce(function(s,x){return grp(x.n)===gn?s+(+x.q||0):s},0);if(qty2>have+1e-9){skSay('اس گاہک کے پاس منتقل شدہ سامان صرف '+N(have)+' ہے۔');return}}
