@@ -76,10 +76,10 @@ function top_(){return window}
 window.__xbtn=function(doc){
  function add(){doc.querySelectorAll(PDF).forEach(function(b){
   if(b.__x&&b.__x.isConnected)return;
-  var box=doc.createElement('span');box.style.cssText='display:inline-flex;gap:4px;margin:2px 4px;vertical-align:middle';
-  [['view','👁 پریویو'],['send','📤 سینڈ ٹو']].forEach(function(m){
-   var x=doc.createElement('button');x.type='button';x.className=b.className;x.textContent=m[1];
-   x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.__xm=m[0];b.click()});box.appendChild(x)});
+  var t=b.textContent.replace(/PDF|ڈاؤن لوڈ|کریں|رپورٹ/g,'').replace(/\s+/g,' ').trim();
+  var box=doc.createElement('button');box.type='button';box.className=b.className;box.textContent='📄 '+(t?t+' ':'')+'رپورٹ';box.style.margin='2px 4px';
+  box.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.__xm='view';b.click()});
+  b.style.display='none';
   b.__x=box;b.after(box)})}
  doc.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest(PDF))window.__xm=null},true);
  new MutationObserver(add).observe(doc.body,{childList:true,subtree:true});add()};
@@ -94,9 +94,8 @@ window.__xshow=function(mode,o){
  function send(){
   if(!(navigator.canShare&&navigator.canShare({files:[file]}))){down();msg.textContent='اس فون پر براہِ راست بھیجنا ممکن نہیں۔ PDF محفوظ ہو گئی ہے، اسے اٹیچ کر کے بھیجیں۔';return}
   navigator.share({files:[file],title:o.filename}).catch(function(e){if(e.name!=='AbortError')msg.textContent='بھیجنے کے لیے اوپر «سینڈ ٹو» دوبارہ دبائیں۔'})}
- btn('📤 سینڈ ٹو',send);btn('⬇ ڈاؤن لوڈ',down);btn('✕ بند کریں',function(){urls.forEach(URL.revokeObjectURL);v.remove()});
+ btn('✕ بند کریں',function(){urls.forEach(URL.revokeObjectURL);v.remove()});btn('📤 سینڈ ٹو',send);btn('💾 سیو PDF',down);
  v.appendChild(bar);v.appendChild(msg);var name=document.createElement('p');name.textContent=o.filename;v.appendChild(name);document.body.appendChild(v);
- if(mode==='send'){send();return Promise.resolve()}
  return blob.arrayBuffer().then(function(buf){
   var u=new Uint8Array(buf),s='',i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
   var re=/\/DCTDecode[\s\S]{0,300}?stream\r?\n/g,m,n=0;
@@ -389,7 +388,7 @@ function stockPdf(title,secs,fname){return getPdf().then(function(lib){var lg=ne
   y+=40});
  flush();
  return window.__saveBlob({filename:fname,data:doc.output('blob')})})})}
-function makeReport(kind){var r=repData(kind);skSay('PDF تیار ہو رہی ہے…');return stockPdf(r.t,r.s,(r.t+' - '+new Date().toLocaleDateString('en-CA')).replace(/[\\/:*?"<>|\u200e]+/g,' ').replace(/\s+/g,' ').trim()+'.pdf').then(function(){skSay('✓ PDF محفوظ ہو گئی')}).catch(function(){skSay('PDF نہیں بن سکی۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔')})}
+function makeReport(kind){var r=repData(kind);skSay('PDF تیار ہو رہی ہے…');return stockPdf(r.t,r.s,(r.t+' - '+new Date().toLocaleDateString('en-CA')).replace(/[\\/:*?"<>|\u200e]+/g,' ').replace(/\s+/g,' ').trim()+'.pdf').then(function(){skSay('✓ رپورٹ تیار ہے')}).catch(function(){skSay('PDF نہیں بن سکی۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔')})}
 
 function toastOnly(m){var o=document.querySelector('#stockView .toast');if(o)o.remove();var t=document.createElement('div');t.className='toast';t.textContent=m;document.getElementById('stockView').appendChild(t);clearTimeout(skT);skT=setTimeout(function(){t.remove()},4000)}
 function ntMic(btn){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toastOnly('اس براؤزر میں آواز سے لکھنا دستیاب نہیں۔ کی بورڈ کا مائیک استعمال کریں۔');return}
